@@ -63,7 +63,7 @@ class _MissingFieldVisitor extends SimpleAstVisitor<void> {
 
     // ignore: deprecated_member_use
     final watchableFields = classElement.fields
-        .where((field) => field.isOriginDeclaration)
+        .where((field) => !field.isSynthetic)
         .where((field) => !field.isStatic)
         .where((field) => field.displayName != equatablePropsFieldName)
         .toList();

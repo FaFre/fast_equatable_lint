@@ -70,11 +70,8 @@ List<String> _getFieldsNamesFromPropsExpression(
 extension EquatablePopsClassMember on ClassDeclaration {
   /// equatable props node getter
   ClassMember? get equatablePropsClassMember {
-    final body = this.body;
-    if (body is! BlockClassBody) {
-      return null;
-    }
-    final equatablePropsClassMember = body.members.firstWhereOrNull(
+    // ignore: deprecated_member_use
+    final equatablePropsClassMember = members.firstWhereOrNull(
       (fieldElement) =>
           fieldElement.toString().contains('$equatablePropsFieldName ') ||
           fieldElement.toString().contains('$equatablePropsFieldName;'),
