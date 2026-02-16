@@ -10,19 +10,21 @@ import '../../helpers/get_has_override_equatable_props_in_super_class.dart';
 
 /// Lint to make props override call super.props if needed
 class AlwaysCallSuperPropsWhenOverridingEquatableProps extends AnalysisRule {
-  static const code = LintCode(
-    'always_call_super_props_when_overriding_equatable_props',
-    'Dont forget to call super.hashParameters when overriding FastEquatable hashParameters',
-    uniqueName:
-        'LintCode.always_call_super_props_when_overriding_equatable_props',
-  );
-
+  /// [AlwaysCallSuperPropsWhenOverridingEquatableProps] constructor
   AlwaysCallSuperPropsWhenOverridingEquatableProps()
     : super(
         name: 'always_call_super_props_when_overriding_equatable_props',
         description:
             'Dont forget to call super.hashParameters when overriding FastEquatable hashParameters',
       );
+
+  /// The diagnostic code for this rule.
+  static const code = LintCode(
+    'always_call_super_props_when_overriding_equatable_props',
+    'Dont forget to call super.hashParameters when overriding FastEquatable hashParameters',
+    uniqueName:
+        'LintCode.always_call_super_props_when_overriding_equatable_props',
+  );
 
   @override
   DiagnosticCode get diagnosticCode => code;
@@ -32,39 +34,49 @@ class AlwaysCallSuperPropsWhenOverridingEquatableProps extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    var visitor = _SuperPropsVisitor(this);
+    final visitor = _SuperPropsVisitor(this);
     registry.addClassDeclaration(this, visitor);
   }
 }
 
 class _SuperPropsVisitor extends SimpleAstVisitor<void> {
-  final AnalysisRule rule;
-
   _SuperPropsVisitor(this.rule);
+
+  final AnalysisRule rule;
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
     final classSuperTypeElement =
         node.declaredFragment!.element.supertype?.element;
 
-    if (classSuperTypeElement == null) return;
+    if (classSuperTypeElement == null) {
+      return;
+    }
 
     final hasOverrideEquatablePropsInSuperClass =
         getHasOverrideEquatablePropsInSuperClass(classSuperTypeElement);
 
-    if (!hasOverrideEquatablePropsInSuperClass) return;
+    if (!hasOverrideEquatablePropsInSuperClass) {
+      return;
+    }
 
     final equatablePropsClassMember = node.equatablePropsClassMember;
-    if (equatablePropsClassMember == null) return;
+    if (equatablePropsClassMember == null) {
+      return;
+    }
 
     final doesPropsCallSuper = equatablePropsClassMember.toString().contains(
       'super.hashParameters',
     );
-    if (doesPropsCallSuper) return;
+    if (doesPropsCallSuper) {
+      return;
+    }
 
     final equatablePropsExpressionDetails =
         node.equatablePropsExpressionDetails;
-    if (equatablePropsExpressionDetails == null) return;
+    if (equatablePropsExpressionDetails == null) {
+      return;
+    }
 
     rule.reportAtNode(equatablePropsClassMember);
   }

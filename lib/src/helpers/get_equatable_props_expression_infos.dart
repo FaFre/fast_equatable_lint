@@ -71,7 +71,9 @@ extension EquatablePopsClassMember on ClassDeclaration {
   /// equatable props node getter
   ClassMember? get equatablePropsClassMember {
     final body = this.body;
-    if (body is! BlockClassBody) return null;
+    if (body is! BlockClassBody) {
+      return null;
+    }
     final equatablePropsClassMember = body.members.firstWhereOrNull(
       (fieldElement) =>
           fieldElement.toString().contains('$equatablePropsFieldName ') ||

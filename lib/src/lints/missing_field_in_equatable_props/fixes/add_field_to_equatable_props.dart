@@ -11,13 +11,14 @@ import '../helpers/convert_fields_names_to_single_string.dart';
 
 /// Fix to add a missing field in equatable props
 class AddFieldToEquatableProps extends ResolvedCorrectionProducer {
+  /// [AddFieldToEquatableProps] constructor
+  AddFieldToEquatableProps({required super.context});
+
   static const _fixKind = FixKind(
     'fast_equatable_lint.fix.addFieldToEquatableProps',
     80,
     'Add {0} to FastEquatable hashParameters',
   );
-
-  AddFieldToEquatableProps({required super.context});
 
   @override
   CorrectionApplicability get applicability =>
@@ -29,13 +30,19 @@ class AddFieldToEquatableProps extends ResolvedCorrectionProducer {
   @override
   Future<void> compute(ChangeBuilder builder) async {
     final fieldNode = coveringNode?.thisOrAncestorOfType<FieldDeclaration>();
-    if (fieldNode == null) return;
+    if (fieldNode == null) {
+      return;
+    }
 
     final classNode = fieldNode.thisOrAncestorOfType<ClassDeclaration>();
-    if (classNode == null) return;
+    if (classNode == null) {
+      return;
+    }
 
     final classElement = classNode.declaredFragment?.element;
-    if (classElement == null) return;
+    if (classElement == null) {
+      return;
+    }
 
     // ignore: deprecated_member_use
     final watchableFields = classElement.fields
@@ -50,11 +57,15 @@ class AddFieldToEquatableProps extends ResolvedCorrectionProducer {
           fieldNode.toString().contains('$field;'),
     );
 
-    if (fieldElement == null) return;
+    if (fieldElement == null) {
+      return;
+    }
 
     final equatablePropsExpressionDetails =
         classNode.equatablePropsExpressionDetails;
-    if (equatablePropsExpressionDetails == null) return;
+    if (equatablePropsExpressionDetails == null) {
+      return;
+    }
 
     await builder.addDartFileEdit(file, (dartFileEditBuilder) {
       dartFileEditBuilder.addSimpleReplacement(
@@ -75,11 +86,17 @@ class AddFieldToEquatableProps extends ResolvedCorrectionProducer {
   @override
   List<String>? get fixArguments {
     final fieldNode = coveringNode?.thisOrAncestorOfType<FieldDeclaration>();
-    if (fieldNode == null) return null;
+    if (fieldNode == null) {
+      return null;
+    }
     final classNode = fieldNode.thisOrAncestorOfType<ClassDeclaration>();
-    if (classNode == null) return null;
+    if (classNode == null) {
+      return null;
+    }
     final classElement = classNode.declaredFragment?.element;
-    if (classElement == null) return null;
+    if (classElement == null) {
+      return null;
+    }
     // ignore: deprecated_member_use
     final watchableFields = classElement.fields
         .where((field) => field.isOriginDeclaration)
@@ -91,7 +108,9 @@ class AddFieldToEquatableProps extends ResolvedCorrectionProducer {
           fieldNode.toString().contains('$field ') ||
           fieldNode.toString().contains('$field;'),
     );
-    if (fieldElement == null) return null;
+    if (fieldElement == null) {
+      return null;
+    }
     return [fieldElement.displayName];
   }
 }

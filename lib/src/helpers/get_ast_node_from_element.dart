@@ -6,7 +6,9 @@ import 'package:analyzer/dart/element/element.dart';
 AstNode? getAstNodeFromElement(Element element) {
   final fragment = element.firstFragment;
   final library = element.library;
-  if (library == null) return null;
+  if (library == null) {
+    return null;
+  }
   final parsedLibResult =
       element.session?.getParsedLibraryByElement(library)
           as ParsedLibraryResult?;

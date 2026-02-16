@@ -12,13 +12,6 @@ import '../../helpers/is_fast_equatable.dart';
 
 /// Lint to add missing fields to equatable props
 class MissingFieldInEquatableProps extends AnalysisRule {
-  /// The diagnostic code for this rule.
-  static const code = LintCode(
-    'missing_field_in_equatable_props',
-    'Every field of your class should be in FastEquatable hashParameters',
-    uniqueName: 'LintCode.missing_field_in_equatable_props',
-  );
-
   /// [MissingFieldInEquatableProps] constructor
   MissingFieldInEquatableProps()
     : super(
@@ -26,6 +19,13 @@ class MissingFieldInEquatableProps extends AnalysisRule {
         description:
             'Every field of your class should be in FastEquatable hashParameters',
       );
+
+  /// The diagnostic code for this rule.
+  static const code = LintCode(
+    'missing_field_in_equatable_props',
+    'Every field of your class should be in FastEquatable hashParameters',
+    uniqueName: 'LintCode.missing_field_in_equatable_props',
+  );
 
   @override
   DiagnosticCode get diagnosticCode => code;
@@ -41,9 +41,9 @@ class MissingFieldInEquatableProps extends AnalysisRule {
 }
 
 class _MissingFieldVisitor extends SimpleAstVisitor<void> {
-  final AnalysisRule rule;
-
   _MissingFieldVisitor(this.rule);
+
+  final AnalysisRule rule;
 
   @override
   void visitFieldDeclaration(FieldDeclaration node) {

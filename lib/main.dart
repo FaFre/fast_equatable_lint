@@ -9,8 +9,10 @@ import 'src/lints/missing_field_in_equatable_props/fixes/create_equatable_props_
 import 'src/lints/missing_field_in_equatable_props/fixes/create_equatable_props_with_field_in_it.dart';
 import 'src/lints/missing_field_in_equatable_props/missing_field_in_equatable_props.dart';
 
+/// Entry point for the fast_equatable_lint plugin
 final plugin = FastEquatableLintPlugin();
 
+/// Fast Equatable lint plugin
 class FastEquatableLintPlugin extends Plugin {
   @override
   String get name => 'fast_equatable_lint';

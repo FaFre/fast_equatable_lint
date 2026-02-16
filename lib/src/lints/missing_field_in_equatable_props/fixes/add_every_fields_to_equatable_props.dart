@@ -11,13 +11,14 @@ import '../helpers/convert_fields_names_to_single_string.dart';
 
 /// Fix to add every missing fields in equatable props
 class AddEveryFieldsToEquatableProps extends ResolvedCorrectionProducer {
+  /// [AddEveryFieldsToEquatableProps] constructor
+  AddEveryFieldsToEquatableProps({required super.context});
+
   static const _fixKind = FixKind(
     'fast_equatable_lint.fix.addEveryFieldsToEquatableProps',
     90,
     'Add every missing fields to FastEquatable hashParameters',
   );
-
-  AddEveryFieldsToEquatableProps({required super.context});
 
   @override
   CorrectionApplicability get applicability =>
@@ -29,13 +30,19 @@ class AddEveryFieldsToEquatableProps extends ResolvedCorrectionProducer {
   @override
   Future<void> compute(ChangeBuilder builder) async {
     final fieldNode = coveringNode?.thisOrAncestorOfType<FieldDeclaration>();
-    if (fieldNode == null) return;
+    if (fieldNode == null) {
+      return;
+    }
 
     final classNode = fieldNode.thisOrAncestorOfType<ClassDeclaration>();
-    if (classNode == null) return;
+    if (classNode == null) {
+      return;
+    }
 
     final classElement = classNode.declaredFragment?.element;
-    if (classElement == null) return;
+    if (classElement == null) {
+      return;
+    }
 
     // ignore: deprecated_member_use
     final watchableFields = classElement.fields
@@ -50,17 +57,23 @@ class AddEveryFieldsToEquatableProps extends ResolvedCorrectionProducer {
           fieldNode.toString().contains('$field;'),
     );
 
-    if (fieldElement == null) return;
+    if (fieldElement == null) {
+      return;
+    }
 
     // Skip if there's only one field (same as AddFieldToEquatableProps)
     final fieldsToAdd = watchableFields
         .map((field) => field.displayName)
         .toList();
-    if (fieldsToAdd.equals([fieldElement.displayName])) return;
+    if (fieldsToAdd.equals([fieldElement.displayName])) {
+      return;
+    }
 
     final equatablePropsExpressionDetails =
         classNode.equatablePropsExpressionDetails;
-    if (equatablePropsExpressionDetails == null) return;
+    if (equatablePropsExpressionDetails == null) {
+      return;
+    }
 
     await builder.addDartFileEdit(file, (dartFileEditBuilder) {
       dartFileEditBuilder.addSimpleReplacement(

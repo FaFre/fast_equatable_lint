@@ -12,13 +12,14 @@ import '../helpers/get_equatable_props_override_with_fields.dart';
 
 /// Fix to create missing equatable props with a missing field in it
 class CreateEquatablePropsWithFieldInIt extends ResolvedCorrectionProducer {
+  /// [CreateEquatablePropsWithFieldInIt] constructor
+  CreateEquatablePropsWithFieldInIt({required super.context});
+
   static const _fixKind = FixKind(
     'fast_equatable_lint.fix.createEquatablePropsWithFieldInIt',
     80,
     'Create FastEquatable hashParameters override with {0} in it',
   );
-
-  CreateEquatablePropsWithFieldInIt({required super.context});
 
   @override
   CorrectionApplicability get applicability =>
@@ -30,21 +31,31 @@ class CreateEquatablePropsWithFieldInIt extends ResolvedCorrectionProducer {
   @override
   Future<void> compute(ChangeBuilder builder) async {
     final fieldNode = coveringNode?.thisOrAncestorOfType<FieldDeclaration>();
-    if (fieldNode == null) return;
+    if (fieldNode == null) {
+      return;
+    }
 
     final classNode = fieldNode.thisOrAncestorOfType<ClassDeclaration>();
-    if (classNode == null) return;
+    if (classNode == null) {
+      return;
+    }
 
     final classElement = classNode.declaredFragment?.element;
-    if (classElement == null) return;
+    if (classElement == null) {
+      return;
+    }
 
     // Only applicable when hashParameters doesn't exist yet
     final equatablePropsExpressionDetails =
         classNode.equatablePropsExpressionDetails;
-    if (equatablePropsExpressionDetails != null) return;
+    if (equatablePropsExpressionDetails != null) {
+      return;
+    }
 
     final classSuperTypeElement = classElement.supertype?.element;
-    if (classSuperTypeElement == null) return;
+    if (classSuperTypeElement == null) {
+      return;
+    }
 
     // ignore: deprecated_member_use
     final watchableFields = classElement.fields
@@ -59,7 +70,9 @@ class CreateEquatablePropsWithFieldInIt extends ResolvedCorrectionProducer {
           fieldNode.toString().contains('$field;'),
     );
 
-    if (fieldElement == null) return;
+    if (fieldElement == null) {
+      return;
+    }
 
     await builder.addDartFileEdit(file, (dartFileEditBuilder) {
       dartFileEditBuilder.addSimpleReplacement(
@@ -76,11 +89,17 @@ class CreateEquatablePropsWithFieldInIt extends ResolvedCorrectionProducer {
   @override
   List<String>? get fixArguments {
     final fieldNode = coveringNode?.thisOrAncestorOfType<FieldDeclaration>();
-    if (fieldNode == null) return null;
+    if (fieldNode == null) {
+      return null;
+    }
     final classNode = fieldNode.thisOrAncestorOfType<ClassDeclaration>();
-    if (classNode == null) return null;
+    if (classNode == null) {
+      return null;
+    }
     final classElement = classNode.declaredFragment?.element;
-    if (classElement == null) return null;
+    if (classElement == null) {
+      return null;
+    }
     // ignore: deprecated_member_use
     final watchableFields = classElement.fields
         .where((field) => field.isOriginDeclaration)
@@ -92,7 +111,9 @@ class CreateEquatablePropsWithFieldInIt extends ResolvedCorrectionProducer {
           fieldNode.toString().contains('$field ') ||
           fieldNode.toString().contains('$field;'),
     );
-    if (fieldElement == null) return null;
+    if (fieldElement == null) {
+      return null;
+    }
     return [fieldElement.displayName];
   }
 }
