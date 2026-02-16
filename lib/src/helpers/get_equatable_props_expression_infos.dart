@@ -38,10 +38,8 @@ String? _getEquatablePropsExpressionInitialPart(
     return null;
   }
 
-  return equatablePropsExpression.substring(
-    0,
-    openArrayBrackIndex,
-  )..replaceAll('const', '');
+  return equatablePropsExpression.substring(0, openArrayBrackIndex)
+    ..replaceAll('const', '');
 }
 
 String _getEquatablePropsExpressionLastPart(String equatablePropsExpression) {
@@ -72,7 +70,9 @@ List<String> _getFieldsNamesFromPropsExpression(
 extension EquatablePopsClassMember on ClassDeclaration {
   /// equatable props node getter
   ClassMember? get equatablePropsClassMember {
-    final equatablePropsClassMember = members.firstWhereOrNull(
+    final body = this.body;
+    if (body is! BlockClassBody) return null;
+    final equatablePropsClassMember = body.members.firstWhereOrNull(
       (fieldElement) =>
           fieldElement.toString().contains('$equatablePropsFieldName ') ||
           fieldElement.toString().contains('$equatablePropsFieldName;'),
@@ -90,8 +90,8 @@ extension EquatablePopsClassMember on ClassDeclaration {
 
     final equatablePropsExpressionInitialPart =
         _getEquatablePropsExpressionInitialPart(
-      equatablePropsClassMember.toString(),
-    );
+          equatablePropsClassMember.toString(),
+        );
 
     if (equatablePropsExpressionInitialPart == null) {
       return null;
@@ -99,8 +99,8 @@ extension EquatablePopsClassMember on ClassDeclaration {
 
     final equatablePropsExpressionLastPart =
         _getEquatablePropsExpressionLastPart(
-      equatablePropsClassMember.toString(),
-    );
+          equatablePropsClassMember.toString(),
+        );
 
     return EquatablePropsExpressionDetails(
       initialPart: equatablePropsExpressionInitialPart,

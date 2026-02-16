@@ -1,54 +1,94 @@
-import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:collection/collection.dart';
 
-import 'fixes/add_every_fields_to_equatable_props.dart';
-import 'fixes/add_field_to_equatable_props.dart';
-import 'fixes/create_equatable_props_every_fields_in_it.dart';
-import 'fixes/create_equatable_props_with_field_in_it.dart';
-import 'helpers/add_equatable_class_field_declaration_listener.dart';
+import '../../constants/equatable_props_field_name.dart';
+import '../../helpers/get_equatable_props_expression_infos.dart';
+import '../../helpers/is_fast_equatable.dart';
 
 /// Lint to add missing fields to equatable props
-class MissingFieldInEquatableProps extends DartLintRule {
-  /// [MissingFieldInEquatableProps] constructor
-  const MissingFieldInEquatableProps() : super(code: _code);
-
-  static const _code = LintCode(
-    name: 'missing_field_in_equatable_props',
-    problemMessage:
-        'Every field of your class should be in FastEquatable hashParameters',
+class MissingFieldInEquatableProps extends AnalysisRule {
+  /// The diagnostic code for this rule.
+  static const code = LintCode(
+    'missing_field_in_equatable_props',
+    'Every field of your class should be in FastEquatable hashParameters',
+    uniqueName: 'LintCode.missing_field_in_equatable_props',
   );
 
+  /// [MissingFieldInEquatableProps] constructor
+  MissingFieldInEquatableProps()
+    : super(
+        name: 'missing_field_in_equatable_props',
+        description:
+            'Every field of your class should be in FastEquatable hashParameters',
+      );
+
   @override
-  void run(
-    CustomLintResolver resolver,
-    ErrorReporter reporter,
-    CustomLintContext context,
+  DiagnosticCode get diagnosticCode => code;
+
+  @override
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
   ) {
-    context.registry.addEquatableClassFieldDeclaration(({
-      required fieldNode,
-      required fieldElement,
-      required classNode,
-      required watchableFields,
-      required equatablePropsExpressionDetails,
-    }) {
-      final equatablePropsFieldsNames =
-          equatablePropsExpressionDetails?.fieldsNames;
-
-      final isFieldInEquatableProps =
-          equatablePropsFieldsNames?.contains(fieldElement.displayName) ??
-              false;
-
-      if (!isFieldInEquatableProps) {
-        reporter.atNode(fieldNode, _code);
-      }
-    });
+    final visitor = _MissingFieldVisitor(this);
+    registry.addFieldDeclaration(this, visitor);
   }
+}
+
+class _MissingFieldVisitor extends SimpleAstVisitor<void> {
+  final AnalysisRule rule;
+
+  _MissingFieldVisitor(this.rule);
 
   @override
-  List<Fix> getFixes() => [
-        AddFieldToEquatableProps(),
-        AddEveryFieldsToEquatableProps(),
-        CreataEquatablePropsWithFieldInIt(),
-        CreataEquatablePropsWithEveryFieldsInIt(),
-      ];
+  void visitFieldDeclaration(FieldDeclaration node) {
+    final classNode = node.thisOrAncestorOfType<ClassDeclaration>();
+    if (classNode == null) {
+      return;
+    }
+
+    final classElement = classNode.declaredFragment?.element;
+    if (classElement == null) {
+      return;
+    }
+
+    if (!isFastEquatableType(classElement)) {
+      return;
+    }
+
+    // ignore: deprecated_member_use
+    final watchableFields = classElement.fields
+        .where((field) => field.isOriginDeclaration)
+        .where((field) => !field.isStatic)
+        .where((field) => field.displayName != equatablePropsFieldName)
+        .toList();
+
+    final fieldElement = watchableFields.firstWhereOrNull(
+      (field) =>
+          node.toString().contains('$field ') ||
+          node.toString().contains('$field;'),
+    );
+
+    if (fieldElement == null) {
+      return;
+    }
+
+    final equatablePropsExpressionDetails =
+        classNode.equatablePropsExpressionDetails;
+
+    final equatablePropsFieldsNames =
+        equatablePropsExpressionDetails?.fieldsNames;
+
+    final isFieldInEquatableProps =
+        equatablePropsFieldsNames?.contains(fieldElement.displayName) ?? false;
+
+    if (!isFieldInEquatableProps) {
+      rule.reportAtNode(node);
+    }
+  }
 }
