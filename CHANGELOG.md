@@ -1,3 +1,8 @@
+## 1.0.0
+
+- Migrated from custom_lint to analysis_server_plugin
+- Requires analyzer ^9.0.0
+
 ## 0.5.0
 
 - Update constraints
