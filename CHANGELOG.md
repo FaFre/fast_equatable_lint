@@ -1,3 +1,11 @@
+## 2.0.0
+
+- Support `analyzer` ^13.0.0 and `analyzer_plugin` ^0.14.0
+- **Breaking:** Requires a Dart SDK whose analysis server uses `analysis_server_plugin` ^0.3.8 or later. Version `1.0.0` cannot be resolved by these SDKs and fails to load with a version solving error
+- Replace removed `FieldElement.isSynthetic` with `isOriginDeclaration`
+- Read class members through the new `ClassDeclaration.body` node
+- Bump the `fast_equatable` constraint to ^2.0.0. This does not constrain your app: the rules detect `FastEquatable` by library URI, so projects on `fast_equatable` 1.x are linted unchanged
+
 ## 1.0.0
 
 - Migrated from custom_lint to analysis_server_plugin

@@ -57,9 +57,8 @@ class CreateEquatablePropsWithFieldInIt extends ResolvedCorrectionProducer {
       return;
     }
 
-    // ignore: deprecated_member_use
     final watchableFields = classElement.fields
-        .where((field) => !field.isSynthetic)
+        .where((field) => field.isOriginDeclaration)
         .where((field) => !field.isStatic)
         .where((field) => field.displayName != equatablePropsFieldName)
         .toList();
@@ -100,9 +99,8 @@ class CreateEquatablePropsWithFieldInIt extends ResolvedCorrectionProducer {
     if (classElement == null) {
       return null;
     }
-    // ignore: deprecated_member_use
     final watchableFields = classElement.fields
-        .where((field) => !field.isSynthetic)
+        .where((field) => field.isOriginDeclaration)
         .where((field) => !field.isStatic)
         .where((field) => field.displayName != equatablePropsFieldName)
         .toList();
