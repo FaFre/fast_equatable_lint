@@ -8,7 +8,7 @@ Originally a fork of [equatable_lint](https://pub.dev/packages/equatable_lint), 
 
 ## Requirements
 
-Dart 3.10 (Flutter 3.38) or later, which is when analyzer plugins became supported.
+Dart 3.11 or later, which `analyzer` ^14.2.0 requires.
 
 ## Setup
 
@@ -16,7 +16,7 @@ Add the plugin to the top-level `plugins` section of your `analysis_options.yaml
 
 ```yaml
 plugins:
-  fast_equatable_lint: ^2.0.0
+  fast_equatable_lint: ^3.0.0
 ```
 
 That is the whole setup. Two things worth knowing:
@@ -26,7 +26,7 @@ That is the whole setup. Two things worth knowing:
 
 After any change to the `plugins` section, **restart the Dart Analysis Server** (in VS Code: *Dart: Restart Analysis Server*). Changes are not picked up otherwise.
 
-Both rules are registered as warnings, so they are enabled by default and need no `diagnostics` section.
+Both rules are registered as warning rules, so they are enabled by default and need no `diagnostics` section. Their diagnostics are reported with `info` severity.
 
 ## Rules
 
@@ -81,9 +81,13 @@ Plugin diagnostics are suppressed with the plugin name as a prefix:
 
 ## CI
 
-No extra step is required. `dart analyze` and `flutter analyze` run analyzer plugins and fail on their diagnostics, so your existing analyze step covers these rules.
+`dart analyze` and `flutter analyze` run analyzer plugins, so your existing analyze step reports these rules. Because the diagnostics have `info` severity, `dart analyze` only fails on them with `--fatal-infos`:
 
-If a plugin fails to load, `dart analyze` reports it explicitly before any diagnostics ("An error occurred while executing an analyzer plugin"), so a broken plugin will not pass silently.
+```sh
+dart analyze --fatal-infos
+```
+
+A plugin that fails to load is not always reported: `dart analyze` can print "No issues found!" instead, for example when the plugin's dependencies cannot be resolved against your SDK. After upgrading the SDK or the plugin, check that a known violation is still reported.
 
 ## Local development
 

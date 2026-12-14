@@ -1,14 +1,14 @@
 name: fast_equatable_lint
-version: 2.0.0
+version: 3.0.0
 description: This is a set of rules to make classes using FastEquatable more maintainable. We validate that every fields in an FastEquatable class is linked to the hashParameters getter.
 homepage: https://github.com/FaFre/fast_equatable_lint
 
 environment:
-  sdk: ">=3.10.0 <4.0.0"
+  sdk: ">=3.11.0 <4.0.0"
 
 dependencies:
-  analysis_server_plugin: ^0.3.0
-  analyzer: ^13.0.0
-  analyzer_plugin: ^0.14.0
+  analysis_server_plugin: ^0.3.21
+  analyzer: ^14.2.0
+  analyzer_plugin: ^0.14.15
   collection: ^1.16.0
-  fast_equatable: ^2.0.0
+  fast_equatable: ^3.0.0

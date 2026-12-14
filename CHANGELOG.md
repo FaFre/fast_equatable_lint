@@ -1,3 +1,10 @@
+## 3.0.0
+
+- Support `analyzer` ^14.2.0, `analysis_server_plugin` ^0.3.21 and `analyzer_plugin` ^0.14.15. Version `2.0.0` cannot be resolved by Dart 3.14.3, where the plugin does not load and `dart analyze` reports no issues
+- **Breaking:** Requires Dart 3.11 or later
+- Bump the `fast_equatable` constraint to ^3.0.0. The rules are unchanged, and report the same diagnostics for projects on `fast_equatable` 2.x
+- Fix the README on the severity of the diagnostics, and on how plugin load failures are reported
+
 ## 2.0.0
 
 - Support `analyzer` ^13.0.0 and `analyzer_plugin` ^0.14.0
